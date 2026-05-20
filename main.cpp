@@ -10,6 +10,7 @@ int main() {
 
     int opcion;
 
+
     do {
         cout << endl;
         cout << "========== MENU RED DE ROUTERS ==========" << endl;
