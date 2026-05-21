@@ -37,6 +37,7 @@ int Red::cantidadRouters() {
     return routers.size();
 }
 
+//buscamos el primer id disponible para crear un router
 int Red::obtenerNuevoId() {
     int id = 0;
     bool existe = true;
@@ -70,8 +71,10 @@ void Red::conectarRouters(int id1, int id2, int costo) {
 
     actualizarTodasLasTablas();
 
+    //------ USAMOS PARA CAMBIAR LOS ID POR LETRAS A,B,C,D,E-----
+
     cout << "Conexion creada entre "
-         << id1 << " y " << id2
+         << char('A' + id1) << " y " << char('A' + id2)
          << " con costo " << costo << endl;
 }
 //buscamos si el objeto router existe y si existe actualizamos el valor
@@ -91,7 +94,7 @@ void Red::actualizarConexion(int id1, int id2, int nuevoCosto) {
     actualizarTodasLasTablas();
 
     cout << "Conexion actualizada entre "
-         << id1 << " y " << id2
+         << char('A' + id1) << " y " << char('A' + id2)
          << " con costo " << nuevoCosto << endl;
 }
 
@@ -185,6 +188,8 @@ void Red::imprimirTablasCostos() {
 }
 
 void Red::eliminarConexion(int id1, int id2) {
+
+
     Router* r1 = obtenerRouter(id1);
     Router* r2 = obtenerRouter(id2);
 
@@ -192,6 +197,7 @@ void Red::eliminarConexion(int id1, int id2) {
         cout << "Error: router no encontrado." << endl;
         return;
     }
+    // eliminacion bidireccional
 
     r1->eliminarVecino(r2);
     r2->eliminarVecino(r1);
@@ -199,31 +205,40 @@ void Red::eliminarConexion(int id1, int id2) {
     actualizarTodasLasTablas();
 
     cout << "Conexion eliminada entre "
-         << id1 << " y " << id2 << endl;
+         << char('A' + id1) << " y " << char('A' + id2) << endl;
 }
 
+
+// toma las distancias mínimas que quedaron almacenadas temporalmente
+//en cada router después de ejecutar Dijkstra
+
 void Red::guardarTablaCostos(int idFuente) {
-    Router* fuente = obtenerRouter(idFuente);
+    Router* fuente = obtenerRouter(idFuente);// devuelve un ptr al router que tiene ese id
 
     if (fuente == nullptr) {
         cout << "Error: router fuente no encontrado." << endl;
         return;
     }
 
-    fuente->tablaCostos.clear();
+    fuente->tablaCostos.clear(); //limpiamos la tabala de costos del router origen +
 
     for (Router* destino : routers) {
         fuente->tablaCostos.push_back({destino, destino->distancia});
     }
 }
+
+
 void Red::actualizarTodasLasTablas() {
     for (Router* origen : routers) {
         calcularCaminosDesde(origen->idRouter);
         guardarTablaCostos(origen->idRouter);
     }
 }
+
+
 void Red::agregarRouter() {
-    int nuevoId = routers.size();
+    //int nuevoId = routers.size();
+    int nuevoId = obtenerNuevoId();
     Router* nuevo = new Router(nuevoId);
     routers.push_back(nuevo);
 
@@ -239,13 +254,13 @@ void Red::eliminarRouter(int id) {
         cout << "Error: router no encontrado." << endl;
         return;
     }
-
+    //Luego elimina ese router de las listas de vecinos de todos los demás
     for (Router* r : routers) {
         if (r != routerEliminar) {
             r->eliminarVecino(routerEliminar);
         }
     }
-
+    //eliminamos de vector routers
     for (auto it = routers.begin(); it != routers.end(); ++it) {
         if (*it == routerEliminar) {
             routers.erase(it);
@@ -256,9 +271,11 @@ void Red::eliminarRouter(int id) {
     delete routerEliminar;
 
     cout << "Router " << char('A' + id) << " eliminado correctamente." << endl;
-
+    // actualizamos las tablas
     actualizarTodasLasTablas();
 }
+
+
 void Red::agregarRouterConId(int id) {
     if (existeRouter(id)) {
         return;
@@ -274,6 +291,7 @@ void Red::limpiarRed() {
 
     routers.clear();
 }
+
 
 void Red::cargarDesdeArchivo(string nombreArchivo) {
     ifstream archivo(nombreArchivo);
@@ -296,13 +314,17 @@ void Red::cargarDesdeArchivo(string nombreArchivo) {
     }
 
     while (archivo >> palabra && palabra != "LINKS") {
-        int id = stoi(palabra);
+        int id = toupper(palabra[0]) - 'A';
         agregarRouterConId(id);
     }
 
-    int id1, id2, costo;
+    char l1, l2;
+    int costo;
 
-    while (archivo >> id1 >> id2 >> costo) {
+    while (archivo >> l1 >> l2 >> costo) {
+        int id1 = toupper(l1) - 'A';
+        int id2 = toupper(l2) - 'A';
+
         if (!existeRouter(id1)) {
             agregarRouterConId(id1);
         }
@@ -322,7 +344,7 @@ void Red::cargarDesdeArchivo(string nombreArchivo) {
 }
 
 vector<Router*> Red::obtenerCamino(int idOrigen, int idDestino) {
-    vector<Router*> camino;
+    vector<Router*> camino; // creamos un vector vacio
 
     Router* origen = obtenerRouter(idOrigen);
     Router* destino = obtenerRouter(idDestino);
@@ -331,6 +353,7 @@ vector<Router*> Red::obtenerCamino(int idOrigen, int idDestino) {
         cout << "Error: router origen o destino no encontrado." << endl;
         return camino;
     }
+    //Aquí se ejecuta Dijkstra desde el router origen
 
     calcularCaminosDesde(idOrigen);
 
@@ -339,12 +362,13 @@ vector<Router*> Red::obtenerCamino(int idOrigen, int idDestino) {
     }
 
     Router* actual = destino;
+    // vamos actualizando de atras hacia a delante
 
     while (actual != nullptr) {
         camino.push_back(actual);
         actual = actual->previo;
     }
-
+    // como el vector quedo alrevez lo voltiamos para imprimirlo en orden
     reverse(camino.begin(), camino.end());
 
     return camino;
@@ -362,14 +386,14 @@ void Red::imprimirCaminoEntre(int idOrigen, int idDestino) {
 
     if (camino.empty()) {
         cout << "No existe camino entre "
-             << idOrigen << " y " << idDestino << "." << endl;
+             << char('A' + idOrigen) << " y " << char('A' + idDestino) << "." << endl;
         return;
     }
 
     cout << "Camino encontrado: ";
 
     for (int i = 0; i < camino.size(); i++) {
-        cout << camino[i]->idRouter;
+        cout << char('A' + camino[i]->idRouter);
 
         if (i < camino.size() - 1) {
             cout << " -> ";
@@ -384,3 +408,4 @@ void Red::reiniciarRed() {
         r->reinicio();
     }
 }
+
