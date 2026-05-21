@@ -5,6 +5,26 @@
 
 using namespace std;
 
+// Convierte letra (A,B,C...) a entero interno (0,1,2...)
+int letraAId(char letra) {
+    return toupper(letra) - 'A';
+}
+
+// Lee un char del usuario validando que sea una letra
+
+char leerLetra(const string& mensaje) {
+    char letra;
+    while (true) { // no deja salir del while hasta que sea una letra valida
+        cout << mensaje;
+        cin >> letra;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        if (isalpha(letra)) {   //verifica que es una letra
+            return toupper(letra); // solo sale si es valido
+        }
+        cout << "Entrada invalida. Ingrese una letra (A, B, C...): " << endl;
+    }
+}
+
 int main() {
     Red red(0);
 
@@ -25,11 +45,11 @@ int main() {
         cout << "0. Salir" << endl;
         cout << "Seleccione una opcion: ";
         cin >> opcion;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n'); // limpiar buffer
 
         switch (opcion) {
         case 1: {
             string rutaArchivo = "C:/udea/lab-info2/Preactica_41/red.txt";
-
             red.cargarDesdeArchivo(rutaArchivo);
             break;
         }
@@ -48,70 +68,46 @@ int main() {
             break;
 
         case 5: {
-            int id;
-
-            cout << "Ingrese ID del router a eliminar: ";
-            cin >> id;
-
-            red.eliminarRouter(id);
+            char letra = leerLetra("Ingrese ID del router a eliminar (letra): ");
+            red.eliminarRouter(letraAId(letra));
             break;
         }
 
         case 6: {
-            int id1, id2, costo;
-
-            cout << "Ingrese primer router: ";
-            cin >> id1;
-
-            cout << "Ingrese segundo router: ";
-            cin >> id2;
-
+            int costo;
+            char l1 = leerLetra("Ingrese primer router (letra): ");
+            char l2 = leerLetra("Ingrese segundo router (letra): ");
             cout << "Ingrese costo del enlace: ";
             cin >> costo;
+            //------descarta tantos caracteres como sean necesarios" hasta encontrar el \n-------
 
-            red.conectarRouters(id1, id2, costo);
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            red.conectarRouters(letraAId(l1), letraAId(l2), costo);
             break;
         }
 
         case 7: {
-            int id1, id2, costo;
-
-            cout << "Ingrese primer router: ";
-            cin >> id1;
-
-            cout << "Ingrese segundo router: ";
-            cin >> id2;
-
+            int costo;
+            char l1 = leerLetra("Ingrese primer router (letra): ");
+            char l2 = leerLetra("Ingrese segundo router (letra): ");
             cout << "Ingrese nuevo costo: ";
             cin >> costo;
-
-            red.actualizarConexion(id1, id2, costo);
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            red.actualizarConexion(letraAId(l1), letraAId(l2), costo);
             break;
         }
 
         case 8: {
-            int id1, id2;
-
-            cout << "Ingrese primer router: ";
-            cin >> id1;
-
-            cout << "Ingrese segundo router: ";
-            cin >> id2;
-
-            red.eliminarConexion(id1, id2);
+            char l1 = leerLetra("Ingrese primer router (letra): ");
+            char l2 = leerLetra("Ingrese segundo router (letra): ");
+            red.eliminarConexion(letraAId(l1), letraAId(l2));
             break;
         }
 
         case 9: {
-            int origen, destino;
-
-            cout << "Ingrese router origen: ";
-            cin >> origen;
-
-            cout << "Ingrese router destino: ";
-            cin >> destino;
-
-            red.imprimirCaminoEntre(origen, destino);
+            char lo = leerLetra("Ingrese router origen (letra): ");
+            char ld = leerLetra("Ingrese router destino (letra): ");
+            red.imprimirCaminoEntre(letraAId(lo), letraAId(ld));
             break;
         }
 

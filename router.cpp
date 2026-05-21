@@ -11,7 +11,7 @@ Router::Router(int id)
     : idRouter(id), previo(nullptr), distancia(INT_MAX), visitado(false) {}
 
 void Router::nuevoVecino(Router* vecino, int costo) {
- //busca si el vecino ya existe y si existe solo actualiza el costo
+    //busca si el vecino ya existe y si existe solo actualiza el costo
     for (auto& entrada : vecinos) {
         if (entrada.first == vecino) {
             entrada.second = costo;
@@ -19,7 +19,7 @@ void Router::nuevoVecino(Router* vecino, int costo) {
             return;
         }
     }
- // si no exixte lo agrega al final
+    // si no exixte lo agrega al final
     vecinos.emplace_back(vecino, costo);
     actualizarCosto(vecino, costo);
 }
@@ -32,7 +32,7 @@ void Router::eliminarVecino(Router* vecino) {
             break;
         }
     }
-//tambien se borra al vecino de la tabla de costos
+    //tambien se borra al vecino de la tabla de costos
     for (auto it = tablaCostos.begin(); it != tablaCostos.end(); ++it) {
         if (it->first == vecino) {
             tablaCostos.erase(it);
@@ -66,7 +66,7 @@ void Router::actualizarCosto(Router* destino, int costo) {
 
     tablaCostos.emplace_back(destino, costo);// si el destino no existe en la tabla lo agrega el final
 }
-
+/*
 void Router::imprimirTablaCostos() {
     cout << "Tabla de costos del Router " << char('A' + idRouter) << ":" << endl;
 
@@ -75,7 +75,7 @@ void Router::imprimirTablaCostos() {
         << " | Costo " << entrada.second << endl;
     }
 }
-
+*/
 void Router::confDistancia(int dist) {
     distancia = dist;
 }
@@ -86,13 +86,15 @@ void Router::reinicio() {
     previo = nullptr;
 }
 
+
+
 void dijkstra(Router* fuente) {
     fuente->confDistancia(0); // configura la distancia en cero
 
     priority_queue<pair<int, Router*>> pq; // tupla con info(costo,router)
     pq.push({0, fuente});
-// este contenedor priority_queue  organiza lo elementos con una prioridad teniendo en cuenta
-// el primer elemento (COSTO,router)
+    // este contenedor priority_queue  organiza lo elementos con una prioridad teniendo en cuenta
+    // el primer elemento (COSTO,router)
 
     while (!pq.empty()) {
         Router* actual = pq.top().second;
@@ -116,7 +118,6 @@ void dijkstra(Router* fuente) {
         }
     }
 }
-
 void imprimirCamino(Router* destino) {
     vector<Router*> camino;
 
@@ -138,5 +139,3 @@ void imprimirCamino(Router* destino) {
 
     cout << endl;
 }
-
-
